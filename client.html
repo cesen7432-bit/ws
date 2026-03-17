@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>WS Multi-Canal &mdash; Referencia de conexion</title>
+    <link rel="stylesheet" href="/client.css">
+</head>
+<body>
+
+<header>
+    <h1>WS Multi-Canal &mdash; Referencia de conexion</h1>
+    <p>Documenta los tres canales WebSocket disponibles y el formato de mensajes de cada uno.</p>
+</header>
+
+<main>
+
+    <!-- ══════════════════════════════════════════════════════ CHAT -->
+    <section class="canal">
+        <div class="canal-header">
+            <span class="tag tag-chat">CHAT</span>
+            <h2>Canal de mensajeria en tiempo real</h2>
+        </div>
+        <div class="canal-body">
+
+            <div class="url-box">
+                <div class="label">URL de conexion</div>
+                <div class="url">
+                    ws://&lt;host&gt;/ws/chat?token=&lt;token&gt;&amp;room=&lt;sala&gt;&amp;username=&lt;nombre&gt;
+                </div>
+                <div class="params">
+                    <div class="param">
+                        <span class="pname">token</span>
+                        <span class="popt">opcional</span>
+                        <span class="pdesc">&mdash; token de sesion previo para reconectarse. Si se omite, el servidor genera uno nuevo.</span>
+                    </div>
+                    <div class="param">
+                        <span class="pname">room</span>
+                        <span class="popt">opcional</span>
+                        <span class="pdesc">&mdash; nombre de la sala. Default: <code>general</code>.</span>
+                    </div>
+                    <div class="param">
+                        <span class="pname">username</span>
+                        <span class="popt">opcional</span>
+                        <span class="pdesc">&mdash; nombre visible en el chat.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3>Mensajes enviados por el cliente</h3>
+                <div class="msg-grid">
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Enviar mensaje
+                        </div>
+                        <pre>{
+  "type": "message",
+  "content": "Hola a todos"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Lista de miembros
+                        </div>
+                        <pre>{
+  "type": "members"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Ping
+                        </div>
+                        <pre>{
+  "type": "ping"
+}</pre>
+                    </div>
+
+                </div>
+            </div>
+
+            <div>
+                <h3>Mensajes recibidos del servidor</h3>
+                <div class="msg-grid">
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Inicio de sesion
+                        </div>
+                        <pre>{
+  "type": "init",
+  "channel": "chat",
+  "token": "uuid-del-cliente",
+  "room": "general",
+  "username": "User1",
+  "members": ["uuid1", "uuid2"]
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Mensaje en sala
+                        </div>
+                        <pre>{
+  "type": "message",
+  "channel": "chat",
+  "room": "general",
+  "from": "uuid-del-emisor",
+  "username": "User1",
+  "content": "Hola a todos",
+  "ts": "2024-01-01T12:00:00"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Usuario entro / salio
+                        </div>
+                        <pre>{
+  "type": "user_joined",  // o user_left
+  "channel": "chat",
+  "room": "general",
+  "token": "uuid",
+  "username": "User1",
+  "ts": "2024-01-01T12:00:00"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Pong / Miembros
+                        </div>
+                        <pre>{ "type": "pong", "ts": "..." }
+
+{ "type": "members",
+  "room": "general",
+  "members": ["uuid1"] }</pre>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="note">
+                <strong>Salas:</strong> cada valor distinto de <code>room</code> crea un canal
+                aislado. Los mensajes solo se difunden dentro de la misma sala.
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ═════════════════════════════════════════════════ MONITOR -->
+    <section class="canal">
+        <div class="canal-header">
+            <span class="tag tag-monitor">MONITOR</span>
+            <h2>Canal de metricas y alertas</h2>
+        </div>
+        <div class="canal-body">
+
+            <div class="url-box">
+                <div class="label">URL de conexion</div>
+                <div class="url">
+                    ws://&lt;host&gt;/ws/monitor?token=&lt;token&gt;&amp;role=&lt;rol&gt;
+                </div>
+                <div class="params">
+                    <div class="param">
+                        <span class="pname">token</span>
+                        <span class="popt">opcional</span>
+                        <span class="pdesc">&mdash; token de sesion para reconectarse.</span>
+                    </div>
+                    <div class="param">
+                        <span class="pname">role</span>
+                        <span class="popt">opcional</span>
+                        <span class="pdesc">
+                            &mdash; <code>subscriber</code> (recibe datos) o
+                            <code>publisher</code> (envia datos). Default: <code>subscriber</code>.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3>Mensajes enviados por el cliente</h3>
+                <div class="msg-grid">
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Publicar metrica
+                        </div>
+                        <pre>{
+  "type": "metric",
+  "data": {
+    "cpu": 72.5,
+    "ram": 4096,
+    "disco": 88.1
+  }
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Publicar alerta
+                        </div>
+                        <pre>{
+  "type": "alert",
+  "level": "warning",
+  "message": "CPU al 90%",
+  "data": {
+    "cpu": 90.2
+  }
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Estado / Ping
+                        </div>
+                        <pre>{ "type": "status" }
+
+{ "type": "ping" }</pre>
+                    </div>
+
+                </div>
+            </div>
+
+            <div>
+                <h3>Mensajes recibidos del servidor</h3>
+                <div class="msg-grid">
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Inicio de sesion
+                        </div>
+                        <pre>{
+  "type": "init",
+  "channel": "monitor",
+  "token": "uuid",
+  "role": "subscriber",
+  "subscribers": 3
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Metrica recibida
+                        </div>
+                        <pre>{
+  "type": "metric",
+  "channel": "monitor",
+  "from": "uuid-del-publisher",
+  "data": { "cpu": 72.5 },
+  "ts": "2024-01-01T12:00:00"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Alerta recibida
+                        </div>
+                        <pre>{
+  "type": "alert",
+  "channel": "monitor",
+  "from": "uuid-del-publisher",
+  "level": "warning",
+  "message": "CPU al 90%",
+  "data": { "cpu": 90.2 },
+  "ts": "2024-01-01T12:00:00"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Estado
+                        </div>
+                        <pre>{
+  "type": "status",
+  "channel": "monitor",
+  "subscribers": 3,
+  "session": {
+    "token": "...",
+    "connected": true
+  }
+}</pre>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="note">
+                <strong>Flujo:</strong> los <code>publisher</code> envian metricas/alertas
+                &rarr; el servidor las difunde a <em>todos</em> los suscriptores activos
+                (incluido el publisher mismo). Niveles validos: <code>info</code>,
+                <code>warning</code>, <code>critical</code>.
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════ LOCATION -->
+    <section class="canal">
+        <div class="canal-header">
+            <span class="tag tag-location">LOCATION</span>
+            <h2>Canal de ubicacion en tiempo real</h2>
+        </div>
+        <div class="canal-body">
+
+            <div class="url-box">
+                <div class="label">URL de conexion</div>
+                <div class="url">
+                    ws://&lt;host&gt;/ws/location?token=&lt;token&gt;&amp;group=&lt;grupo&gt;
+                </div>
+                <div class="params">
+                    <div class="param">
+                        <span class="pname">token</span>
+                        <span class="popt">opcional</span>
+                        <span class="pdesc">&mdash; token de sesion para reconectarse.</span>
+                    </div>
+                    <div class="param">
+                        <span class="pname">group</span>
+                        <span class="popt">opcional</span>
+                        <span class="pdesc">
+                            &mdash; nombre del grupo de seguimiento. Default: <code>default</code>.
+                            Ej: <code>fleet-01</code>, <code>delivery</code>.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3>Mensajes enviados por el cliente</h3>
+                <div class="msg-grid">
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Publicar ubicacion
+                        </div>
+                        <pre>{
+  "type": "location",
+  "lat": 19.432608,
+  "lng": -99.133209,
+
+  // Opcionales:
+  "accuracy": 5.0,
+  "speed": 12.3,
+  "heading": 270.0,
+  "altitude": 2240.0
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Snapshot del grupo
+                        </div>
+                        <pre>{
+  "type": "snapshot"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-send">&#8593; SEND</span> &mdash; Ping
+                        </div>
+                        <pre>{
+  "type": "ping"
+}</pre>
+                    </div>
+
+                </div>
+            </div>
+
+            <div>
+                <h3>Mensajes recibidos del servidor</h3>
+                <div class="msg-grid">
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Inicio de sesion
+                        </div>
+                        <pre>{
+  "type": "init",
+  "channel": "location",
+  "token": "uuid",
+  "group": "fleet-01",
+  "snapshot": [
+    {
+      "token": "uuid2",
+      "lat": 19.43,
+      "lng": -99.13,
+      "ts": "..."
+    }
+  ]
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Ubicacion de otro cliente
+                        </div>
+                        <pre>{
+  "type": "location",
+  "channel": "location",
+  "group": "fleet-01",
+  "token": "uuid-del-emisor",
+  "lat": 19.432608,
+  "lng": -99.133209,
+  "speed": 12.3,
+  "heading": 270.0,
+  "ts": "2024-01-01T12:00:00"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; ACK al publicar
+                        </div>
+                        <pre>{
+  "type": "ack",
+  "ts": "2024-01-01T12:00:00"
+}</pre>
+                    </div>
+
+                    <div class="msg-block">
+                        <div class="msg-title">
+                            <span class="dir-recv">&#8595; RECV</span> &mdash; Cliente salio del grupo
+                        </div>
+                        <pre>{
+  "type": "user_left",
+  "channel": "location",
+  "group": "fleet-01",
+  "token": "uuid",
+  "ts": "2024-01-01T12:00:00"
+}</pre>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="note">
+                <strong>Broadcast selectivo:</strong> la ubicacion publicada se envia a todos
+                los demas miembros del grupo, <em>no</em> al emisor. Al conectarse, el cliente
+                recibe el <code>snapshot</code> con las ultimas posiciones conocidas de cada
+                miembro activo del grupo.
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════════ SESION -->
+    <section class="canal">
+        <div class="canal-header">
+            <span class="tag" style="color:#8b949e; border-color:#8b949e; background:#161b22">
+                SESION
+            </span>
+            <h2>Gestion de token y sesion</h2>
+        </div>
+        <div class="canal-body">
+
+            <div class="msg-grid">
+
+                <div class="msg-block">
+                    <div class="msg-title">Primera conexion (sin token)</div>
+                    <pre>// El servidor devuelve un token nuevo
+// en el mensaje "init" de cualquier canal.
+// Guardarlo para reconexiones.
+
+const ws = new WebSocket(
+  "ws://host/ws/chat?room=general"
+);
+
+ws.onmessage = (e) => {
+  const d = JSON.parse(e.data);
+  if (d.type === "init") {
+    localStorage.setItem("token", d.token);
+  }
+};</pre>
+                </div>
+
+                <div class="msg-block">
+                    <div class="msg-title">Reconexion (con token)</div>
+                    <pre>// Pasar el token guardado en la URL.
+// El servidor restaura la sesion.
+
+const token = localStorage.getItem("token");
+const ws = new WebSocket(
+  `ws://host/ws/chat?room=general&token=${token}`
+);</pre>
+                </div>
+
+            </div>
+
+            <div class="note">
+                <strong>TTL:</strong> una sesion sin cliente conectado expira despues de
+                <strong>30 minutos</strong>. Mientras el WebSocket este abierto, la sesion no
+                expira. Usar <code>type: "ping"</code> para mantener activa la conexion en
+                redes inestables.
+            </div>
+
+            <div class="url-box">
+                <div class="label">Endpoints REST de utilidad</div>
+                <div class="params" style="margin-top: 0">
+                    <div class="param">
+                        <span class="pname">GET /status</span>
+                        <span class="pdesc">&mdash; estado global del servidor (salas, grupos, suscriptores activos)</span>
+                    </div>
+                    <div class="param">
+                        <span class="pname">GET /sessions</span>
+                        <span class="pdesc">&mdash; lista de sesiones activas</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

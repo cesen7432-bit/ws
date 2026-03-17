@@ -1,0 +1,24 @@
+services:
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  ws-server:
+    build: .
+    ports:
+      - "127.0.0.1:8084:8084"
+    restart: unless-stopped
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - SESSION_TTL=1800
+      - RATE_LIMIT=10
+      - RATE_WIN=1.0
+    depends_on:
+      redis:
+        condition: service_healthy
